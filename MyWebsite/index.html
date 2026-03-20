@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>全泽同 | 个人主页</title>
+    <style>
+        /* Apple Style Base Reset */
+        :root {
+            --bg-color: #fbfbfd;
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --card-bg: rgba(255, 255, 255, 0.7); /* 半透明以透出背景特效 */
+            --accent-color: #0066cc;
+            --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.47059;
+            font-weight: 400;
+            letter-spacing: -0.022em;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 动态粒子背景 Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf2 100%);
+        }
+
+        /* Glassmorphism Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 52px;
+            background: rgba(251, 251, 253, 0.7);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 32px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: -.01em;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+
+        nav a:hover {
+            opacity: 1;
+        }
+
+        /* Layout & Spacing */
+        .section {
+            padding: 120px 20px;
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 40px;
+            line-height: 1.1;
+            font-weight: 600;
+            letter-spacing: -0.04em;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        /* Hero Section with Profile Picture */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 80px 20px 0 20px;
+        }
+
+        .profile-container {
+            width: 160px;
+            height: 160px;
+            margin-bottom: 30px;
+            border-radius: 50%;
+            padding: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px rgba(0, 102, 204, 0.15);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            /* 预设背景色，防图片丢失 */
+            background-color: #e8ecf2; 
+        }
+
+        .hero h1 {
+            font-size: 80px;
+            line-height: 1.05;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #1d1d1f, #434345);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 24px;
+            line-height: 1.16667;
+            font-weight: 400;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+
+        .contact-pill {
+            display: inline-flex;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 980px;
+            font-size: 14px;
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        /* PDF 链接按钮 (Apple Button Style) */
+        .pdf-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--accent-color);
+            background: rgba(0, 102, 204, 0.08);
+            padding: 6px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 8px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid transparent;
+        }
+
+        .pdf-btn:hover {
+            background: rgba(0, 102, 204, 0.15);
+            transform: scale(1.02);
+        }
+        
+        .pdf-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        /* Card UI (Education & Experience) */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 102, 204, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .card-subtitle {
+            font-size: 17px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .card-date {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .tag {
+            background: rgba(0,0,0,0.04);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .tag.highlight {
+            background: rgba(0, 102, 204, 0.08);
+            color: var(--accent-color);
+        }
+
+        .list-content {
+            list-style: none;
+        }
+
+        .list-content li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 12px;
+            font-size: 15px;
+            color: #515154;
+            line-height: 1.6;
+        }
+
+        .list-content li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent-color); /* 改为蓝色原点 */
+            font-size: 18px;
+        }
+
+        .list-content strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Skills Grid */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .skill-box {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .skill-box:hover {
+            transform: scale(1.02);
+        }
+
+        .skill-icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+
+        .skill-title {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .skill-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            border-top: 1px solid rgba(0,0,0,0.05);
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 48px; }
+            .hero p { font-size: 19px; }
+            .section { padding: 80px 20px; }
+            .section-title { font-size: 32px; margin-bottom: 40px; }
+            .card { padding: 30px 20px; }
+            .contact-pill { flex-direction: column; gap: 10px; text-align: center; border-radius: 20px;}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 动态粒子背景 -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="#home">首页</a></li>
+            <li><a href="#education">教育背景</a></li>
+            <li><a href="#skills">核心能力</a></li>
+            <li><a href="#experience">实习经历</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <!-- 个人照片 -->
+        <div class="profile-container reveal">
+            <img src="./profile.jpg" alt="全泽同" class="profile-img">
+        </div>
+
+        <h1 class="reveal delay-1">全泽同</h1>
+        <p class="reveal delay-2">中共党员 · 扎实的财务审计功底与数据分析能力</p>
+        <div class="contact-pill reveal delay-3">
+            <span>📞 180-7159-0005</span>
+            <span>✉️ quanzetong@163.com</span>
+            <!-- 下载完整简历的按钮 -->
+            <a href="./pdfs/全泽同-简历.pdf" target="_blank" class="pdf-btn" style="margin-left: 0; background: var(--accent-color); color: white;">
+                <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                下载简历 PDF
+            </a>
+        </div>
+    </section>
+
+    <!-- Education Section -->
+    <section class="section" id="education">
+        <h2 class="section-title reveal">教育背景</h2>
+        
+        <div class="card reveal">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">华中科技大学</h3>
+                    <p class="card-subtitle">管理学院 · 会计学 (全日制硕士研究生)</p>
+                </div>
+                <div class="card-date">2024.09 - 2027.06</div>
+            </div>
+            <div class="tags">
+                <span class="tag highlight">GPA排名: 3.9/4.0 (前5%)</span>
+                <span class="tag">校级一等奖学金
+                    <a href="./pdfs/硕士一等奖学金证书.pdf" target="_blank" class="pdf-btn">📎 证书</a>
+                </span>
+                <span class="tag">优秀党员</span>
+                <span class="tag">学生党支部组织委员</span>
+            </div>
+        </div>
+
+        <div class="card reveal">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">中南财经政法大学</h3>
+                    <p class="card-subtitle">会计学院 · 会计学 (全日制本科)</p>
+                </div>
+                <div class="card-date">2020.09 - 2024.06</div>
+            </div>
+            <div class="tags">
+                <span class="tag highlight">GPA排名: 3.9/4.0 (专业第二名)</span>
+                <span class="tag">国家奖学金
+                    <a href="./pdfs/国家奖学金证书.pdf" target="_blank" class="pdf-btn">📎 证书</a>
+                </span>
+                <span class="tag">优秀毕业生</span>
+                <span class="tag">团支部书记</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section class="section" id="skills">
+        <h2 class="section-title reveal">核心能力</h2>
+        <div class="skills-grid">
+            <div class="skill-box reveal delay-1">
+                <div class="skill-icon">📊</div>
+                <h3 class="skill-title">专业资质</h3>
+                <p class="skill-desc">注册会计师 CPA (5/6)<br>ACCA / 证券从业 / 基金从业资格证</p>
+                <!-- 资质证书链接 -->
+                <a href="./pdfs/CPA成绩单.pdf" target="_blank" class="pdf-btn">📄 查看 CPA 成绩单</a>
+            </div>
+            <div class="skill-box reveal delay-2">
+                <div class="skill-icon">💻</div>
+                <h3 class="skill-title">数据与软件分析</h3>
+                <p class="skill-desc">Python 数据爬取与清洗、数据可视化<br>精通 Office 办公软件</p>
+                <a href="./pdfs/计算机二级证书.pdf" target="_blank" class="pdf-btn">📄 计算机二级证书</a>
+            </div>
+            <div class="skill-box reveal delay-3">
+                <div class="skill-icon">🌍</div>
+                <h3 class="skill-title">外语水平</h3>
+                <p class="skill-desc">英语六级 (612) / 四级 (620)<br>全国大学生英语竞赛二等奖</p>
+                <a href="./pdfs/大英赛二等奖证书.pdf" target="_blank" class="pdf-btn">📄 获奖证书</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Work Experience Section -->
+    <section class="section" id="experience">
+        <h2 class="section-title reveal">实习经历</h2>
+
+        <!-- Midea -->
+        <div class="card reveal">
+            <div class="card-header">
+                <div style="flex:1;">
+                    <h3 class="card-title">美的集团 (上海) 有限公司
+                        <a href="./pdfs/美的实习证明.pdf" target="_blank" class="pdf-btn" style="margin-left: 15px;">📎 实习证明</a>
+                    </h3>
+                    <p class="card-subtitle">财务BP实习生 · 库卡汽车自动化事业部</p>
+                </div>
+                <div class="card-date">2025.06 - 2025.10</div>
+            </div>
+            <p style="color:var(--text-secondary); margin-bottom:16px; font-size:14px;">统筹负责财务多模块核心工作，推动资金效率优化与合规运营落地</p>
+            <ul class="list-content">
+                <li><strong>资金管理与优化：</strong> 按月度资金预算安排付款，推动供应商美易单开通量提升超50%；核查120余项质保款及押金，累计发送90余份催款函督促客户回款。</li>
+                <li><strong>退税与外汇业务：</strong> 认领销售回款开具增值税发票，助力完成年度2000万退税目标；提交50余笔转口贸易外汇支付申请，保障跨境支付合规。</li>
+                <li><strong>账务与风险管控：</strong> 在税务平台准确核查1200余张发票；分析账期，分类汇总超80笔6个月以上预付款并说明差异原因；独立撰写3版银行授信资料。</li>
+                <li><strong>跨部门协同推进：</strong> 每周汇总督促15位项目/销售经理的开票回款进度，重点加速落后项目执行。</li>
+            </ul>
+        </div>
+
+        <!-- EY -->
+        <div class="card reveal">
+            <div class="card-header">
+                <div style="flex:1;">
+                    <h3 class="card-title">安永华明会计师事务所 (深圳分所)
+                        <a href="./pdfs/安永实习证明.pdf" target="_blank" class="pdf-btn" style="margin-left: 15px;">📎 实习证明</a>
+                    </h3>
+                    <p class="card-subtitle">金融组实习生</p>
+                </div>
+                <div class="card-date">2023.12 - 2024.04</div>
+            </div>
+            <p style="color:var(--text-secondary); margin-bottom:16px; font-size:14px;">参与某头部基金公司基金产品年报审计，负责35只基金产品的年度报告审计</p>
+            <ul class="list-content">
+                <li><strong>底稿检查与勾稽：</strong> 检查Skywind系统审计底稿，修正10多处公式与汇率错误；复查报表勾稽关系，重新计算债券和ABS投资收益并逐一核对。</li>
+                <li><strong>数据处理与风控：</strong> 导出处理100余项财务数据，修正科目缺失等20余处错误；利用PBC久期和凸性数据重估利率风险，发现客户模型偏差3处。</li>
+                <li><strong>函证与报告管理：</strong> 制作并核验100多份函证，回收率达95%；对比检查35只基金年度审计报告，及时沟通并处理差异项。</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2024 全泽同 Quan Zetong. All rights reserved.</p>
+        <p style="margin-top: 8px;">Designed with Apple Style Guidelines</p>
+    </footer>
+
+    <!-- JavaScript Scripts -->
+    <script>
+        // 1. Scroll Reveal Animations
+        document.addEventListener("DOMContentLoaded", function() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15 
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal').forEach(el => {
+                observer.observe(el);
+            });
+        });
+
+        // 2. Elegant Particle Network Background
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let particles = [];
+
+        function initCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        window.addEventListener('resize', () => {
+            initCanvas();
+            createParticles();
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.radius = Math.random() * 2 + 0.5;
+                this.vx = (Math.random() - 0.5) * 0.8;
+                this.vy = (Math.random() - 0.5) * 0.8;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // 碰到边缘反弹
+                if (this.x < 0 || this.x > width) this.vx = -this.vx;
+                if (this.y < 0 || this.y > height) this.vy = -this.vy;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 102, 204, 0.15)'; // 淡淡的苹果蓝
+                ctx.fill();
+            }
+        }
+
+        function createParticles() {
+            particles = [];
+            let numParticles = Math.floor((width * height) / 15000); // 根据屏幕自适应粒子数量
+            if(numParticles > 100) numParticles = 100; // 限制最大数量防卡顿
+
+            for (let i = 0; i < numParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // 绘制连线
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 120) {
+                        ctx.beginPath();
+                        // 距离越近线越清晰
+                        const opacity = 0.1 - (distance / 1200); 
+                        ctx.strokeStyle = `rgba(0, 102, 204, ${opacity})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        initCanvas();
+        createParticles();
+        animate();
+    </script>
+</body>
+</html>
